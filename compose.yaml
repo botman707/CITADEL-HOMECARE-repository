@@ -1,0 +1,93 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      args:
+        VITE_LOCAL_ANALYTICS: "true"
+        VITE_ADMIN_AUTH_MODE: "local"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      GO_API_HOST: ${GO_API_HOST:-go-api}
+      NGINX_RESOLVER: ${NGINX_RESOLVER:-127.0.0.11}
+      INTAKE_PROXY_TOKEN: ${INTAKE_PROXY_TOKEN:-}
+    depends_on:
+      go-api:
+        condition: service_healthy
+      python-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  go-api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/go-api.Dockerfile
+    environment:
+      GO_API_ADDR: ":8080"
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgres://citadel_app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/citadel?sslmode=disable
+      ADMIN_DEV_TOKEN: ${ADMIN_DEV_TOKEN:-}
+      AUTH_ENCRYPTION_KEY: ${AUTH_ENCRYPTION_KEY:-}
+      PYTHON_SERVICE_URL: http://python-service:8000
+      INTERNAL_ANALYTICS_TOKEN: ${INTERNAL_ANALYTICS_TOKEN:-}
+    ports:
+      - "127.0.0.1:${GO_API_PORT:-8081}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      python-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  python-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/python-service.Dockerfile
+    environment:
+      DATABASE_URL: postgres://citadel_app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/citadel?sslmode=disable
+      INTERNAL_ANALYTICS_TOKEN: ${INTERNAL_ANALYTICS_TOKEN:-}
+    ports:
+      - "127.0.0.1:${PYTHON_API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: citadel
+      POSTGRES_USER: citadel_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ${POSTGRES_DATA_VOLUME:-citadel-postgres-data}:/var/lib/postgresql/data
+      - ./database/init/001_admin_dashboard.sql:/docker-entrypoint-initdb.d/001_admin_dashboard.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citadel_app -d citadel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  citadel-postgres-data:

@@ -1,0 +1,44 @@
+services:
+  frontend:
+    build:
+      args:
+        VITE_LOCAL_ANALYTICS: "false"
+        VITE_ADMIN_AUTH_MODE: "totp"
+    environment:
+      APP_ENV: production
+      INTAKE_PROXY_TOKEN: ${INTAKE_PROXY_TOKEN:?Set INTAKE_PROXY_TOKEN in .env.aws}
+
+  go-api:
+    environment:
+      APP_ENV: production
+      ADMIN_DEV_TOKEN: ""
+      AUTH_ENCRYPTION_KEY: ${AUTH_ENCRYPTION_KEY:?Set AUTH_ENCRYPTION_KEY in .env.aws}
+      INTAKE_PROXY_TOKEN: ${INTAKE_PROXY_TOKEN:?Set INTAKE_PROXY_TOKEN in .env.aws}
+
+  python-service:
+    environment:
+      INTERNAL_ANALYTICS_TOKEN: ${INTERNAL_ANALYTICS_TOKEN:?Set INTERNAL_ANALYTICS_TOKEN in .env.aws}
+
+  postgres:
+    volumes:
+      - ${POSTGRES_DATA_VOLUME:?Set POSTGRES_DATA_VOLUME in .env.aws}:/var/lib/postgresql/data
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Set PUBLIC_DOMAIN in .env.aws}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:
