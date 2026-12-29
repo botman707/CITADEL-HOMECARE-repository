@@ -1465,7 +1465,7 @@ export default function AdminDashboard() {
 }
 
 function PortalBrand() {
-  return <a className="admin-brand portal-brand" href="/" aria-label="Citadel Homecare home"><img src="/apple-touch-icon.png" alt="" />citadel<span>homecare</span></a>
+  return <a className="admin-brand portal-brand" href="/" aria-label="Citadel Homecare home"><img src="/logo.png" alt="" />citadel<span>homecare</span></a>
 }
 
 function PortalThemeToggle({ className = '' }: { className?: string }) {

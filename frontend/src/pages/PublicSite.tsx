@@ -153,7 +153,7 @@ function PublicSite({ route }: { route: SiteRoute }) {
         <header className="site-header">
           <div className="container header-inner">
             <a className="brand" href="/" aria-label="Citadel Homecare home">
-              <img className="brand-mark" src="/apple-touch-icon.png" alt="" />
+              <img className="brand-mark" src="/logo.png" alt="" />
               <span className="brand-name">CITADEL HOMECARE UK LTD<small>Warm, Dependable Care</small></span>
             </a>
             <button className="mobile-menu-toggle" aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
@@ -168,7 +168,6 @@ function PublicSite({ route }: { route: SiteRoute }) {
             </nav>
             <div className="header-actions">
               <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><Icon name={theme === 'light' ? 'moon' : 'sun'} size={19} /></button>
-              <span className="header-cqc-badge"><Icon name="shield" size={17} /> CQC Compliant</span>
             </div>
           </div>
         </header>
@@ -468,11 +467,11 @@ function PublicSite({ route }: { route: SiteRoute }) {
         <div className="container footer-main">
           <div className="footer-brand-col">
             <a className="brand brand-footer" href="/">
-              <img className="brand-mark" src="/apple-touch-icon.png" alt="" />
+              <img className="brand-mark" src="/logo.png" alt="" />
               <span className="footer-brand-name"><strong>CITADEL HOMECARE</strong><small>CITADEL HOMECARE UK LTD</small></span>
             </a>
             <p>Delivering premium home-care services across Leicester, supporting independence, comfort, and peace of mind.</p>
-            <div className="footer-phones"><Icon name="phone" size={16} /><span>Landline:</span><a className="footer-phone" href="tel:+441163320095">0116 332 0095</a><span aria-hidden="true">/</span><span>Mobile:</span><a className="footer-phone" href="tel:+447871416690">07871 416690</a></div>
+            <div className="footer-phones"><Icon name="phone" size={16} /><a className="footer-phone" href="tel:+441163320095">0116 332 0095</a><span aria-hidden="true">/</span><a className="footer-phone" href="tel:+447871416690">07871 416690</a></div>
             <div className="footer-email"><Icon name="mail" size={16} /><a href="mailto:info@citadelhomecare.co.uk">info@citadelhomecare.co.uk</a></div>
           </div>
           <nav className="footer-column" aria-label="Quick links">
@@ -487,14 +486,9 @@ function PublicSite({ route }: { route: SiteRoute }) {
             <strong>Our Services</strong>
             {homecareServiceCards.map((service) => <a key={service.id} href={`/services#${service.id}`}>{service.title}</a>)}
           </nav>
-          <div className="footer-cqc-column">
-            <strong>CQC Registered</strong>
-            <p>CITADEL HOMECARE UK LTD is compliant with all Care Quality Commission standards and guidelines.</p>
-            <span className="footer-cqc-badge"><Icon name="shield" size={16} /> CQC Compliant</span>
-          </div>
         </div>
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} CITADEL HOMECARE UK LTD. All rights reserved. Registered in England &amp; Wales.</span>
+          <span>© {new Date().getFullYear()} CITADEL HOMECARE UK LTD. All rights reserved. Registered in England.</span>
           <span>Professionalism <i aria-hidden="true">•</i> Dignity <i aria-hidden="true">•</i> Respect</span>
         </div>
       </footer>
@@ -503,10 +497,17 @@ function PublicSite({ route }: { route: SiteRoute }) {
 }
 
 function InfoPage({ path }: { path: string }) {
+  const [callDialogOpen, setCallDialogOpen] = useState(false)
+  const callDialogRef = useRef<HTMLDialogElement>(null)
   const isServices = path === '/services'
   const isAbout = path === '/about'
   const isCareers = path === '/careers'
   const isContact = path === '/contact'
+  useEffect(() => {
+    const dialog = callDialogRef.current
+    if (callDialogOpen && dialog && !dialog.open) dialog.showModal()
+    if (!callDialogOpen && dialog?.open) dialog.close()
+  }, [callDialogOpen])
   const title = isServices ? <>Holistic Care Services Across Leicester</> : isAbout ? <>Home care, shaped around <em>what matters.</em></> : isCareers ? <>A career with <em>purpose.</em></> : isContact ? <>We’re here to <em>listen.</em></> : <>Welcome to <em>Citadel Homecare.</em></>
   const socialChannels = [
     { label: 'WhatsApp', icon: 'whatsapp' },
@@ -522,7 +523,7 @@ function InfoPage({ path }: { path: string }) {
           <span className="eyebrow">{isServices ? 'WHAT WE DO' : isAbout ? 'OUR APPROACH' : isCareers ? 'CAREERS AT CITADEL' : 'WE’RE JUST A CALL AWAY'}</span>
           <h1>{title}</h1>
           <p>{isServices ? 'The right support can make everyday life feel a little lighter. Let’s find what works for you.' : isAbout ? 'Thoughtful, person-centred support that respects your choices and helps you feel comfortable at home.' : isCareers ? 'Build a rewarding career delivering compassionate, high-quality home care in Leicester and Leicestershire.' : 'Questions, a first step, or just not sure where to start? Talk with a real person who cares.'}</p>
-          {isContact && <a className="button button-primary" href="/#appointment-form">Request a call <Icon name="arrow" size={17} /></a>}
+          {isContact && <button className="button button-primary" type="button" onClick={() => setCallDialogOpen(true)}>Request a call <Icon name="phone" size={17} /></button>}
         </div>
       </section>
       <section className="info-content container">
@@ -582,9 +583,9 @@ function InfoPage({ path }: { path: string }) {
               <div>
                 <span className="eyebrow">READY TO TAKE THE NEXT STEP?</span>
                 <h2 id="career-page-contact-title">Let’s talk about your future with Citadel.</h2>
-                <p>Call our team to find out more about working with us.</p>
+                <p>Email our team to find out more about working with us.</p>
               </div>
-              <a className="button button-primary" href="/contact">Let&apos;s talk <Icon name="arrow" size={17} /></a>
+              <a className="button button-primary" href="mailto:info@citadelhomecare.co.uk">Email us <Icon name="mail" size={17} /></a>
             </section>
           </div>
         ) : isServices ? (
@@ -617,7 +618,7 @@ function InfoPage({ path }: { path: string }) {
                 <h2>Not sure what support is right for you?</h2>
                 <p>Tell us what matters and our team can help you explore the options.</p>
               </div>
-              <a className="button button-primary" href="/#appointment-form">Talk with us <Icon name="arrow" size={16} /></a>
+              <button className="button button-primary" type="button" onClick={() => setCallDialogOpen(true)}>Talk with us <Icon name="phone" size={16} /></button>
             </aside>
           </div>
         ) : isAbout ? (
@@ -734,6 +735,42 @@ function InfoPage({ path }: { path: string }) {
             </section>
           </div>
         )}
+        <dialog
+          className="call-options-dialog"
+          ref={callDialogRef}
+          aria-labelledby="call-options-title"
+          onClose={() => setCallDialogOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setCallDialogOpen(false)
+          }}
+        >
+          <div className="call-options-header">
+            <div className="call-options-heading">
+              <span className="call-options-icon"><Icon name="phone" size={23} /></span>
+              <div>
+                <span className="eyebrow">WE’RE HERE TO HELP</span>
+                <h2 id="call-options-title">Call our friendly team</h2>
+                <p>Choose a number to get in touch.</p>
+              </div>
+            </div>
+            <button className="call-options-close" type="button" aria-label="Close call options" onClick={() => setCallDialogOpen(false)}>
+              <Icon name="x" size={20} />
+            </button>
+          </div>
+          <div className="call-options-list">
+            <a className="call-option" href="tel:+441163320095">
+              <span className="call-option-icon"><Icon name="phone" size={19} /></span>
+              <span><small>Landline</small><strong>0116 332 0095</strong></span>
+              <Icon name="arrow" size={18} />
+            </a>
+            <a className="call-option" href="tel:+447871416690">
+              <span className="call-option-icon"><Icon name="phone" size={19} /></span>
+              <span><small>Mobile</small><strong>07871 416690</strong></span>
+              <Icon name="arrow" size={18} />
+            </a>
+          </div>
+          <p className="call-options-note">Tap a number to call from your device.</p>
+        </dialog>
       </section>
     </main>
   )
