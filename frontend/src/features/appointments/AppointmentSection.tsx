@@ -121,7 +121,7 @@ export function AppointmentSection() {
               <label>Anything Else You’d Like Us to Know? <span className="optional">(Optional)</span><textarea name="message" rows={4} maxLength={500} placeholder="Tell us a little more about the support you're looking for..." /></label>
               <button className="button button-primary form-submit" type="submit" disabled={appointmentNotice === 'sending'}>{appointmentNotice === 'sending' ? 'Sending…' : 'Book an Appointment'} <Icon name="arrow" size={17} /></button>
               {appointmentNotice === 'sent' && <p className="form-submit-success" role="status">Your appointment request is Pending until our care team confirms it. Submitted <time dateTime={appointmentSubmittedAt}>{new Date(appointmentSubmittedAt).toLocaleString()}</time>.</p>}
-              {appointmentNotice === 'error' && <p className="form-submit-notice" role="alert">Your request wasn’t sent. Please call Landline: <a href="tel:+441163320095">0116 332 0095</a> or Mobile: <a href="tel:+447871416690">07871 416690</a> to speak with our team.</p>}
+              {appointmentNotice === 'error' && <p className="form-submit-notice" role="alert">Your request wasn’t sent. Please call <a href="tel:+441163320095">+44 116 332 0095</a> or <a href="tel:+447871416690">+44 7871 416690</a> to speak with our team.</p>}
             </fieldset>
           </form>
         </div>

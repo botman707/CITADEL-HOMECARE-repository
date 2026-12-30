@@ -11,7 +11,7 @@ function App() {
 
   useEffect(() => {
     const localAnalyticsEnabled = import.meta.env.DEV || import.meta.env.VITE_LOCAL_ANALYTICS === 'true'
-    if (!localAnalyticsEnabled || route === 'portal' || route === 'not-found') return
+    if (!localAnalyticsEnabled || route === 'portal' || route === 'admin' || route === 'not-found') return
 
     const pagePath = route === 'home' || route === 'appointment' ? '/' : `/${route}`
     const currentPageView = `${window.location.pathname}:${window.performance.timeOrigin}`
@@ -28,7 +28,9 @@ function App() {
 
   return (
     <AppProviders>
-      {route === 'portal' ? <AdminDashboard /> : <PublicSite route={route} />}
+      {route === 'portal' || route === 'admin'
+        ? <AdminDashboard allowLocalAdminToken={route === 'admin'} />
+        : <PublicSite route={route} />}
     </AppProviders>
   )
 }

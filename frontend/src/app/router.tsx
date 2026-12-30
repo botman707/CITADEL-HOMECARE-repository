@@ -7,6 +7,7 @@ export type SiteRoute =
   | 'contact'
   | 'appointment'
   | 'portal'
+  | 'admin'
   | 'not-found'
 
 const routePaths: Record<Exclude<SiteRoute, 'not-found'>, string> = {
@@ -17,6 +18,7 @@ const routePaths: Record<Exclude<SiteRoute, 'not-found'>, string> = {
   contact: '/contact',
   appointment: '/appointment',
   portal: '/portal',
+  admin: '/admin',
 }
 
 export function resolveRoute(pathname: string): SiteRoute {
@@ -29,6 +31,7 @@ export function resolveRoute(pathname: string): SiteRoute {
   if (normalizedPath === routePaths.contact) return 'contact'
   if (normalizedPath === routePaths.appointment) return 'appointment'
   if (normalizedPath === routePaths.portal) return 'portal'
+  if (normalizedPath === routePaths.admin) return 'admin'
   return 'not-found'
 }
 

@@ -10,6 +10,7 @@ export type IconName =
   | 'heart'
   | 'home'
   | 'linkedin'
+  | 'lock'
   | 'mail'
   | 'menu'
   | 'moon'
@@ -45,6 +46,7 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     heart: <><path d="M20.8 8.6c0 5.2-8.8 10.4-8.8 10.4S3.2 13.8 3.2 8.6A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.8 2.3Z" /><path d="M8 11h2l1.2-2.2 2.1 4.4 1.2-2.2H17" /></>,
     home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-6h6v6" /></>,
     linkedin: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 10v6m0-9v.01M12 16v-6m0 2.5a2.5 2.5 0 0 1 5 0V16" /></>,
+    lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></>,
     mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
     menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
     moon: <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />,

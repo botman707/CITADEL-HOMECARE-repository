@@ -142,11 +142,9 @@ function PublicSite({ route }: { route: SiteRoute }) {
             <div className="topbar-contacts">
               <Icon name="phone" size={14} />
               <span>Call us</span>
-              <span>Landline:</span>
-              <a href="tel:+441163320095">0116 332 0095</a>
+              <a href="tel:+441163320095">+44 116 332 0095</a>
               <span aria-hidden="true">/</span>
-              <span>Mobile:</span>
-              <a href="tel:+447871416690">07871 416690</a>
+              <a href="tel:+447871416690">+44 7871 416690</a>
             </div>
           </div>
         </div>
@@ -373,7 +371,7 @@ function PublicSite({ route }: { route: SiteRoute }) {
               </button>
             </div>
             <p className="job-application-notice" role="status">
-              This form is a preview and won’t save or send your details or CV. To apply now, call Landline: <a href="tel:+441163320095">0116 332 0095</a> or Mobile: <a href="tel:+447871416690">07871 416690</a>.
+              This form is a preview and won’t save or send your details or CV. To apply now, call <a href="tel:+441163320095">+44 116 332 0095</a> or <a href="tel:+447871416690">+44 7871 416690</a>.
             </p>
             <form className="job-application-form" onSubmit={(event) => event.preventDefault()}>
               <label>Full name<input name="fullName" type="text" autoComplete="name" maxLength={160} placeholder="Your full name" required autoFocus /></label>
@@ -471,7 +469,7 @@ function PublicSite({ route }: { route: SiteRoute }) {
               <span className="footer-brand-name"><strong>CITADEL HOMECARE</strong><small>CITADEL HOMECARE UK LTD</small></span>
             </a>
             <p>Delivering premium home-care services across Leicester, supporting independence, comfort, and peace of mind.</p>
-            <div className="footer-phones"><Icon name="phone" size={16} /><a className="footer-phone" href="tel:+441163320095">0116 332 0095</a><span aria-hidden="true">/</span><a className="footer-phone" href="tel:+447871416690">07871 416690</a></div>
+            <div className="footer-phones"><Icon name="phone" size={16} /><a className="footer-phone" href="tel:+441163320095">+44 116 332 0095</a><span aria-hidden="true">/</span><a className="footer-phone" href="tel:+447871416690">+44 7871 416690</a></div>
             <div className="footer-email"><Icon name="mail" size={16} /><a href="mailto:info@citadelhomecare.co.uk">info@citadelhomecare.co.uk</a></div>
           </div>
           <nav className="footer-column" aria-label="Quick links">
@@ -760,12 +758,12 @@ function InfoPage({ path }: { path: string }) {
           <div className="call-options-list">
             <a className="call-option" href="tel:+441163320095">
               <span className="call-option-icon"><Icon name="phone" size={19} /></span>
-              <span><small>Landline</small><strong>0116 332 0095</strong></span>
+              <span><small>Landline</small><strong>+44 116 332 0095</strong></span>
               <Icon name="arrow" size={18} />
             </a>
             <a className="call-option" href="tel:+447871416690">
               <span className="call-option-icon"><Icon name="phone" size={19} /></span>
-              <span><small>Mobile</small><strong>07871 416690</strong></span>
+              <span><small>Mobile</small><strong>+44 7871 416690</strong></span>
               <Icon name="arrow" size={18} />
             </a>
           </div>

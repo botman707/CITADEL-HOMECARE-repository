@@ -98,6 +98,7 @@ type PortalUser = {
 }
 
 type AuthUser = Pick<PortalUser, 'id' | 'email' | 'role' | 'firstName' | 'lastName' | 'jobTitle' | 'department'>
+type PortalLoginView = 'sign-in' | 'reset-password'
 
 type LoginChallenge = {
   step: 'mfa' | 'enroll'
@@ -220,7 +221,7 @@ function activityDescription(activity: AdminActivity): string {
   return activity.action.replaceAll('_', ' ')
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ allowLocalAdminToken = false }: { allowLocalAdminToken?: boolean }) {
   const [token, setToken] = useState('')
   const [tokenInput, setTokenInput] = useState('')
   const [emailInput, setEmailInput] = useState('')
@@ -247,7 +248,8 @@ export default function AdminDashboard() {
   const [invitePassword, setInvitePassword] = useState('')
   const [invitePasswordAgain, setInvitePasswordAgain] = useState('')
   const [inviteMessage, setInviteMessage] = useState('')
-  const [localAccountMode, setLocalAccountMode] = useState(true)
+  const [localAccountMode, setLocalAccountMode] = useState(!allowLocalAdminToken)
+  const [loginView, setLoginView] = useState<PortalLoginView>('sign-in')
   const [invitationLinkValue, setInvitationLinkValue] = useState('')
   const [copiedInvitation, setCopiedInvitation] = useState(false)
   const [newStaff, setNewStaff] = useState({
@@ -1061,9 +1063,10 @@ export default function AdminDashboard() {
       <main className="portal-login-page">
         <PortalThemeToggle className="portal-login-theme-toggle" />
         <section className="portal-login-card" aria-labelledby="portal-login-title">
-          <PortalBrand />
-          <span className="eyebrow">{localAdminMode ? 'LOCAL DEVELOPMENT ONLY' : 'STAFF & ADMINISTRATION PORTAL'}</span>
-          <h1 id="portal-login-title">Sign in to Citadel</h1>
+          <PortalBrand variant="login" />
+          <h1 className={loginView === 'sign-in' ? 'visually-hidden' : ''} id="portal-login-title">
+            {loginView === 'reset-password' ? 'Reset your password' : 'Portal sign in'}
+          </h1>
           {authChallenge ? (
             <>
               <p>{authChallenge.step === 'enroll'
@@ -1094,22 +1097,32 @@ export default function AdminDashboard() {
               </form>
               <button type="button" className="admin-back-link admin-text-button" onClick={() => { setLocalAccountMode(true); setError('') }}>Staff or account sign-in</button>
             </>
+          ) : loginView === 'reset-password' ? (
+            <>
+              <p>Password resets are handled by a portal administrator. Contact the team to request a secure, single-use reset link; reset links are not sent automatically.</p>
+              <a className="portal-contact-admin" href="mailto:info@citadelhomecare.co.uk?subject=Portal%20password%20reset">
+                <Icon name="mail" size={17} />Email the administrator
+              </a>
+              <button type="button" className="admin-back-link admin-text-button" onClick={() => { setLoginView('sign-in'); setError('') }}>Back to sign in</button>
+            </>
           ) : (
             <>
               <p>Use your work account. Staff and administrator workspaces share a secure sign-in.</p>
               {inviteMessage && <p className="portal-success" role="status">{inviteMessage}</p>}
               <form onSubmit={openWorkspace}>
-                <label htmlFor="portal-email">Work email</label>
+                <label className="portal-login-field-label" htmlFor="portal-email"><Icon name="mail" size={16} />Work email</label>
                 <input id="portal-email" type="email" autoComplete="username" value={emailInput} onChange={(event) => setEmailInput(event.target.value)} required />
-                <label htmlFor="portal-password">Password</label>
+                <label className="portal-login-field-label" htmlFor="portal-password"><Icon name="lock" size={16} />Password</label>
                 <input id="portal-password" type="password" autoComplete="current-password" value={passwordInput} onChange={(event) => setPasswordInput(event.target.value)} required />
                 {error && <p className="admin-error" role="alert">{error}</p>}
                 <button className="button button-primary" type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
               </form>
-              {localAdminMode && <button type="button" className="admin-back-link admin-text-button" onClick={() => { setLocalAccountMode(false); setError('') }}>Use local admin token instead</button>}
+              <div className="portal-auth-links">
+                <button type="button" className="admin-text-button" onClick={() => { setLoginView('reset-password'); setError('') }}>Forgot password?</button>
+              </div>
+              {localAdminMode && allowLocalAdminToken && <button type="button" className="admin-back-link admin-text-button" onClick={() => { setLocalAccountMode(false); setError('') }}>Use local admin token instead</button>}
             </>
           )}
-          <a className="admin-back-link" href="/">Back to public website</a>
         </section>
       </main>
     )
@@ -1464,8 +1477,13 @@ export default function AdminDashboard() {
   )
 }
 
-function PortalBrand() {
-  return <a className="admin-brand portal-brand" href="/" aria-label="Citadel Homecare home"><img src="/logo.png" alt="" />citadel<span>homecare</span></a>
+function PortalBrand({ variant = 'default' }: { variant?: 'default' | 'login' }) {
+  return (
+    <a className={`admin-brand portal-brand${variant === 'login' ? ' portal-login-brand' : ''}`} href="/" aria-label="Citadel Homecare home">
+      <img src="/logo.png" alt="" />
+      {variant === 'login' ? <span>Citadel Homecare</span> : <>citadel<span>homecare</span></>}
+    </a>
+  )
 }
 
 function PortalThemeToggle({ className = '' }: { className?: string }) {
